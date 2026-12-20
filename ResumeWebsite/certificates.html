@@ -1,0 +1,108 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Certificates | Gousiya Naikar | Portfolio</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<header class="navbar"><div class="container nav-inner">
+<a class="logo" href="index.html">Gousiya Naikar<span> | Portfolio</span></a>
+<nav class="nav-links">
+<a href="index.html">Home</a><a href="about.html">About</a><a href="resume.html">Resume</a><a href="biodata.html">Bio-data</a><a href="projects.html">Projects</a><a href="certificates.html">Certificates</a><a href="contact.html">Contact</a>
+</nav>
+<div class="nav-actions"><button class="icon-btn" id="themeToggle">🌙</button><button class="menu-btn">☰</button></div>
+</div></header>
+
+<section class="page-banner"><div class="container"><h1>My Certificates</h1><p>Courses, training and achievements.</p></div></section>
+
+<section class="section"><div class="container">
+<div class="content-box reveal">
+<h2>Add Your Certificate</h2>
+<p>Add certificates in PDF, JPG or PNG format. You can preview and delete certificates saved in this browser.</p>
+<form id="certificateForm">
+<div><label for="certTitle">Certificate Name</label><input id="certTitle" type="text" placeholder="Enter certificate name" required></div>
+<div><label for="certIssuer">Issuing Organization</label><input id="certIssuer" type="text" placeholder="Enter organization name"></div>
+<div><label for="certDate">Date</label><input id="certDate" type="date"></div>
+<div><label for="certFile">Certificate File</label><input id="certFile" type="file" accept=".pdf,.jpg,.jpeg,.png" required></div>
+<button class="btn" type="submit">Add Certificate +</button>
+<p id="certMessage" role="status"></p>
+</form>
+</div>
+<div class="content-box reveal" style="margin-top:25px">
+<h2>My Certificates</h2>
+<div id="certificateList"><p>No certificates added yet.</p></div>
+</div>
+</div></section>
+<script>
+const certStorageKey = "gousiyaPortfolioCertificates";
+function loadCertificates() {
+ const list = document.getElementById("certificateList");
+ const items = JSON.parse(localStorage.getItem(certStorageKey) || "[]");
+ list.innerHTML = "";
+ if (!items.length) { list.textContent = "No certificates added yet."; return; }
+ items.forEach((item, index) => {
+  const card = document.createElement("div");
+  card.className = "card";
+  const heading = document.createElement("h3");
+  heading.textContent = item.title;
+  const details = document.createElement("p");
+  details.textContent = [item.issuer, item.date].filter(Boolean).join(" | ");
+  const view = document.createElement("a");
+  view.href = item.file;
+  view.target = "_blank";
+  view.rel = "noopener";
+  view.textContent = "View / Download Certificate";
+  const remove = document.createElement("button");
+  remove.className = "btn btn-outline";
+  remove.type = "button";
+  remove.textContent = "Delete";
+  remove.addEventListener("click", () => {
+   const updated = JSON.parse(localStorage.getItem(certStorageKey) || "[]");
+   updated.splice(index, 1);
+   localStorage.setItem(certStorageKey, JSON.stringify(updated));
+   loadCertificates();
+  });
+  card.append(heading, details, view, document.createElement("br"), remove);
+  list.appendChild(card);
+ });
+}
+document.getElementById("certificateForm").addEventListener("submit", function(event) {
+ event.preventDefault();
+ const file = document.getElementById("certFile").files[0];
+ const message = document.getElementById("certMessage");
+ if (!file) return;
+ if (file.size > 2 * 1024 * 1024) {
+  message.textContent = "File is too large. Please choose a file under 2 MB.";
+  return;
+ }
+ const reader = new FileReader();
+ reader.onload = function() {
+  try {
+   const items = JSON.parse(localStorage.getItem(certStorageKey) || "[]");
+   items.push({
+    title: document.getElementById("certTitle").value,
+    issuer: document.getElementById("certIssuer").value,
+    date: document.getElementById("certDate").value,
+    file: reader.result
+   });
+   localStorage.setItem(certStorageKey, JSON.stringify(items));
+   document.getElementById("certificateForm").reset();
+   message.textContent = "Certificate added successfully in this browser.";
+   loadCertificates();
+  } catch(error) {
+   message.textContent = "Browser storage is full. Try a smaller certificate file.";
+  }
+ };
+ reader.readAsDataURL(file);
+});
+loadCertificates();
+</script>
+
+<footer class="footer"><div class="container"><p>© 2026 My Personal Portfolio</p></div></footer>
+<button class="back-top">↑</button>
+<script src="https://code.jquery.com/jquery-3.7.1.min.js"></script><script src="js/script.js"></script>
+</body></html>
+
+
